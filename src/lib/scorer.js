@@ -1,4 +1,5 @@
 import { countryCode, normalise, passportCode } from '../data/countries.js'
+import { rating, visaRating } from './rating.js'
 
 export const WEIGHTS = { visa: 0.4, travel: 0.25, cost: 0.2, safety: 0.15 }
 export const NO_ROUTE_HOURS = 30
@@ -90,8 +91,16 @@ function scoreCity(city, team, data) {
     cost: data.cost[city.iso2] ?? NO_DATA_SCORE,
     safety: data.safety[city.iso2] ?? NO_DATA_SCORE,
   }
+  const unknownCount = members.filter(m => m.visa.rating === 'none').length
+  // 'none' marks a missing value: it scores NO_DATA_SCORE but must not look measured.
+  const ratings = {
+    visa: visaRating(okCount, unknownCount, members.length),
+    travel: rating(scores.travel),
+    cost: city.iso2 in data.cost ? rating(scores.cost) : 'none',
+    safety: city.iso2 in data.safety ? rating(scores.safety) : 'none',
+  }
   const total = Object.entries(WEIGHTS).reduce((sum, [key, weight]) => sum + weight * scores[key], 0)
-  return { ...city, members, okCount, avgHours, scores, total }
+  return { ...city, members, okCount, avgHours, scores, ratings, total }
 }
 
 /** Every city with its scores, best first. */

@@ -1,6 +1,6 @@
 import { useId, useState } from 'react'
 import Flag from './Flag.jsx'
-import { rating, visaRating } from '../lib/rating.js'
+import { rating } from '../lib/rating.js'
 import { NO_ROUTE_HOURS } from '../lib/scorer.js'
 
 const TRAVEL_RATING = { local: 'good', direct: 'good', one: 'fair', more: 'poor', none: 'poor' }
@@ -15,7 +15,7 @@ function hours(h) {
 export default function City({ city, rank, onRemove }) {
   const [open, setOpen] = useState(false)
   const id = useId()
-  const { scores, members, okCount, avgHours } = city
+  const { scores, ratings, members, okCount, avgHours } = city
 
   return (
     <li className="city">
@@ -27,10 +27,10 @@ export default function City({ city, rank, onRemove }) {
       <p className={`city__total is-${rating(city.total)}`}><span className="visually-hidden">Score </span>{Math.round(city.total)}</p>
 
       <dl className="meters">
-        <Meter label="No visa" value={`${okCount} of ${members.length}`} score={scores.visa} rating={visaRating(okCount, members.length)} />
-        <Meter label="Average trip" value={hours(avgHours)} score={scores.travel} rating={rating(scores.travel)} />
-        <Meter label="Prices" value={scores.cost} score={scores.cost} rating={rating(scores.cost)} />
-        <Meter label="Safety" value={scores.safety} score={scores.safety} rating={rating(scores.safety)} />
+        <Meter label="No visa" value={`${okCount} of ${members.length}`} score={scores.visa} rating={ratings.visa} />
+        <Meter label="Average trip" value={hours(avgHours)} score={scores.travel} rating={ratings.travel} />
+        <ScoreMeter label="Prices" score={scores.cost} rating={ratings.cost} />
+        <ScoreMeter label="Safety" score={scores.safety} rating={ratings.safety} />
       </dl>
 
       <div className="city__more">
@@ -72,6 +72,11 @@ export default function City({ city, rank, onRemove }) {
       </div>
     </li>
   )
+}
+
+function ScoreMeter({ label, score, rating }) {
+  const missing = rating === 'none'
+  return <Meter label={label} value={missing ? 'No data' : score} score={missing ? 0 : score} rating={rating} />
 }
 
 function Meter({ label, value, score, rating }) {

@@ -203,7 +203,7 @@ main > .actions { padding-bottom: var(--space-9); }
 }
 .memberform { padding: var(--space-5) 0; }
 .memberform .actions { grid-column: 1 / -1; }
-.cityform .button { height: 38px; margin-top: 19px; justify-self: start; }
+.cityform .button { height: 38px; margin-top: calc(var(--text-sm) * var(--leading-normal) + var(--space-4)); justify-self: start; }
 
 /* Dropzone ----------------------------------------------------------------- */
 

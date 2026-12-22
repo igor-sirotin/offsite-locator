@@ -51,6 +51,7 @@ test('the total is the weighted sum, and people with the same name stay apart', 
   const [first, second] = rankCities(cities, team, data)
   assert.equal(first.city, 'Berlin')
   assert.equal(first.okCount, 1)
+  assert.deepEqual(first.ratings, { visa: 'poor', travel: 'good', cost: 'poor', safety: 'good' })
   assert.ok(Math.abs(first.total - (0.4 * 50 + 0.25 * 100 + 0.2 * 40 + 0.15 * 80)) < 1e-9)
   assert.ok(Math.abs(second.total - (0.4 * 50 + 0.25 * 93 + 0.2 * 50 + 0.15 * 60)) < 1e-9)
   assert.deepEqual(first.members.map(m => m.id), [1, 2])
@@ -60,6 +61,7 @@ test('a country without World Bank data scores 50, and an empty team ranks nothi
   const thailand = { id: 'th', city: 'Bangkok', iso2: 'TH', iatas: ['BKK'] }
   const [result] = rankCities([thailand], [person('A', '', ['India'], ['BOM'])], data)
   assert.deepEqual([result.scores.cost, result.scores.safety], [50, 50])
+  assert.deepEqual([result.ratings.cost, result.ratings.safety], ['none', 'none'])
   assert.deepEqual(rankCities([thailand], [], data), [])
 })
 

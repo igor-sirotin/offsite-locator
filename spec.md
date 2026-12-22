@@ -81,7 +81,7 @@ Data source: **World Bank Governance Indicators — Political Stability governan
 
 - Rescaled to 0–100 using the actual min/max of the loaded dataset
 - Lookup by ISO2 code
-- Countries missing from dataset default to 50 (neutral)
+- Countries missing from dataset default to 50 (neutral) in the total and show "No data" instead of a rating
 
 Score = rescaled `GOV_WGI_PV.SC` value for the destination country.
 
@@ -91,7 +91,7 @@ Data source: **World Bank Price Level Index, GDP (`PA.NUS.GDP.PLI`)**, committed
 
 - Inverted and normalized to 0–100 so that the cheapest country scores 100 and the most expensive scores 0
 - Lookup by ISO2 code
-- Countries missing from dataset default to 50 (neutral)
+- Countries missing from dataset default to 50 (neutral) in the total and show "No data" instead of a rating
 
 Score = 100 − normalized price level ratio.
 
