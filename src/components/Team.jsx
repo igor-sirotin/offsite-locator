@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Flag from './Flag.jsx'
 import Field from './Field.jsx'
 import { COUNTRY_NAMES } from '../data/countries.js'
 import { teamToCSV } from '../lib/csv.js'
@@ -63,8 +64,8 @@ export default function Team({ team, filename, onChange, onReset }) {
           ) : (
             <tr key={member.id}>
               <th scope="row">{member.name}</th>
-              <td data-label="Lives in">{member.residence || '–'}</td>
-              <td data-label="Passports">{member.citizenships.join(', ') || '–'}</td>
+              <td data-label="Lives in">{member.residence ? <Country name={member.residence} /> : '–'}</td>
+              <td data-label="Passports">{member.citizenships.length > 0 ? <span className="countries">{member.citizenships.map(c => <Country key={c} name={c} />)}</span> : '–'}</td>
               <td data-label="Airports" className="mono">{member.airports.join(' ') || '–'}</td>
               <td className="table__actions">
                 <button type="button" className="textbutton" aria-label={`Edit ${member.name}`} onClick={() => setEditing(member.id)}>Edit</button>
@@ -90,6 +91,10 @@ export default function Team({ team, filename, onChange, onReset }) {
       <datalist id="countries">{COUNTRY_NAMES.map(name => <option key={name} value={name} />)}</datalist>
     </section>
   )
+}
+
+function Country({ name }) {
+  return <span className="country"><Flag country={name} />{name}</span>
 }
 
 function MemberForm({ initial, onSave, onCancel }) {

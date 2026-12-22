@@ -68,6 +68,13 @@
     --data-negative: #d9776c;
     --data-positive-wash: #253e34;
     --data-negative-wash: #482b27;
+    --rating-good: #5fae8c;
+    --rating-good-wash: #1c3329;
+    --rating-fair: #d6a548;
+    --rating-fair-wash: #3a2d12;
+    --rating-fair-fill: #d6a548;
+    --rating-poor: #e08a80;
+    --rating-poor-wash: #41231f;
     --hairline: rgba(255, 255, 255, 0.1);
   }
 }

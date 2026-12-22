@@ -21,5 +21,6 @@ Static React app that ranks cities for a team offsite by visas, travel time, pri
 
 ## Design
 
-- Igor Sirotin Design System: grayscale, hairlines, no emoji (so no flags), sentence case, errors in words and not in red. Use the tokens; do not hand-edit `tokens.css`.
+- Igor Sirotin Design System with its app layer: three rating steps (`src/lib/rating.js`, `--rating-*`), emoji country flags, result cards, tables. A rating colour always stands next to a number or word, and a flag next to the country's name. No other colour or emoji; sentence case; errors in words and not in red.
+- New visual rules go into the design system first, then here. Use the tokens; do not hand-edit `tokens.css`.
 - UI PRs need light and dark screenshots, hosted on the orphan `pr-screenshots` branch.

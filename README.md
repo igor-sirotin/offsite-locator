@@ -62,8 +62,10 @@ npm run build   # downloads fresh data, writes dist/
 
 Follows the Igor Sirotin Design System, like [igorsirotin.dev](https://igorsirotin.dev).
 `src/styles/tokens.css` is a verbatim copy and `src/styles/base.css` is shared with the other
-small apps; everything specific to this app is in `src/styles/app.css`. Built here because the
-design system does not define them yet: data table, meter, range slider, dropzone, notice.
+small apps; everything specific to this app is in `src/styles/app.css`. It uses the app layer of the design
+system: rating colours, emoji flags, result cards and tables. Built here because the design system
+does not define them yet: range slider, dropzone, notice. Windows has no flag emoji, so Chrome and
+Edge there show the two letters of the country instead.
 
 ## Publishing
 

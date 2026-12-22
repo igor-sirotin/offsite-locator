@@ -11,15 +11,15 @@ const NO_DATA_SCORE = 50
 // `ok` outcomes count towards the visa score. An e-visa does not: it can mean documents,
 // fees and waiting, and no open dataset says how much.
 const VISA = {
-  c: { rank: 0, ok: true, label: 'Citizen' },
-  resident: { rank: 1, ok: true, label: 'Resident' },
-  f: { rank: 2, ok: true, label: 'Visa free' },
-  t: { rank: 3, ok: true, label: 'eTA' },
-  a: { rank: 4, ok: true, label: 'On arrival' },
-  e: { rank: 5, ok: false, label: 'E-visa' },
-  r: { rank: 6, ok: false, label: 'Visa required' },
-  n: { rank: 7, ok: false, label: 'No admission' },
-  unknown: { rank: 8, ok: false, label: 'No data' },
+  c: { rating: 'good', rank: 0, ok: true, label: 'Citizen' },
+  resident: { rating: 'good', rank: 1, ok: true, label: 'Resident' },
+  f: { rating: 'good', rank: 2, ok: true, label: 'Visa free' },
+  t: { rating: 'good', rank: 3, ok: true, label: 'eTA' },
+  a: { rating: 'good', rank: 4, ok: true, label: 'On arrival' },
+  e: { rating: 'fair', rank: 5, ok: false, label: 'E-visa' },
+  r: { rating: 'poor', rank: 6, ok: false, label: 'Visa required' },
+  n: { rating: 'poor', rank: 7, ok: false, label: 'No admission' },
+  unknown: { rating: 'none', rank: 8, ok: false, label: 'No data' },
 }
 
 /** Best way for a member to enter a country, over all their passports and their residence. */

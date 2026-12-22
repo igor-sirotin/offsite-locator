@@ -40,6 +40,13 @@
   --data-negative: #a8463d;
   --data-positive-wash: #cddbd5;
   --data-negative-wash: #ecd6d4;
+  --rating-good: #2f6b4f;
+  --rating-good-wash: #dcebe3;
+  --rating-fair: #8a5a00;
+  --rating-fair-wash: #f6e7c4;
+  --rating-fair-fill: #c07f0a;
+  --rating-poor: #a8463d;
+  --rating-poor-wash: #f6dedb;
   --overlay: rgba(10,10,10,.4);
   --hairline: rgba(10,10,10,.08);
   --shadow-none: none;
@@ -74,6 +81,13 @@
   --data-negative: #d9776c;
   --data-positive-wash: #253e34;
   --data-negative-wash: #482b27;
+  --rating-good: #5fae8c;
+  --rating-good-wash: #1c3329;
+  --rating-fair: #d6a548;
+  --rating-fair-wash: #3a2d12;
+  --rating-fair-fill: #d6a548;
+  --rating-poor: #e08a80;
+  --rating-poor-wash: #41231f;
   --hairline: rgba(255,255,255,.1);
 }
 :root {
