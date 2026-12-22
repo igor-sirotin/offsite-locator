@@ -1,5 +1,8 @@
 node_modules/
 dist/
+public/data/
 .vite/
+.vercel/
 local/
+.env*
 .claude/settings.json
