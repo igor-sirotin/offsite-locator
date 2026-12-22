@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { COUNTRIES, countryCode } from '../src/data/countries.js'
+import { COUNTRIES, countryCode, passportCode } from '../src/data/countries.js'
 import { parseTeamCSV, teamToCSV } from '../src/lib/csv.js'
 import { decodeTeam, encodeTeam, encodedTeamFrom, teamWarnings, urlWithTeam, validateMember } from '../src/lib/team.js'
 import { data, person } from './fixtures.js'
@@ -56,6 +56,30 @@ test('CSV export opens as text in a spreadsheet and reads back the same', () => 
   const csv = teamToCSV(team)
   assert.doesNotMatch(csv, /(^|,)"?[=+\-@]/m)
   assert.deepEqual(parseTeamCSV(csv), team)
+})
+
+test('CSV export has no formula after a separator either', () => {
+  const team = [person('A;=1+1', 'Spain', ['DE', '=1+1', ' FR'.trim()], ['BER', '@X'], 0), person('B, -2\n+3\t=4', 'Spain', ['ES'], ['MAD'], 1)]
+  const csv = teamToCSV(team)
+  assert.doesNotMatch(csv, /(^|[;,\t\r\n"])\s*[=+\-@]/)
+  assert.deepEqual(parseTeamCSV(csv), team)
+})
+
+test('whatever loads from a CSV or the form also fits in a share link', () => {
+  const row = (name, airports) => parseTeamCSV(`name,residence,citizenships,airports\n${name},Spain,Spain,${airports}`)
+  const codes = n => Array.from({ length: n }, (_, i) => `A${String.fromCharCode(65 + i)}A`).join(';')
+  assert.throws(() => row('x'.repeat(201), 'MAD'), /name: Longer/)
+  assert.throws(() => row('Ana', codes(21)), /Ana, airports: More/)
+  const team = row('x'.repeat(200), codes(20))
+  assert.deepEqual(decodeTeam(encodeTeam(team)), team)
+  assert.ok(validateMember({ name: 'A', residence: 'Spain', citizenships: 'Spain', airports: codes(21) }).airports)
+})
+
+test('territories are places to live or meet, not passports', () => {
+  assert.equal(countryCode('Puerto Rico'), 'PR')
+  assert.equal(passportCode('Puerto Rico'), null)
+  const errors = validateMember({ name: 'A', residence: 'Jersey', citizenships: 'Jersey', airports: 'JER' })
+  assert.deepEqual(Object.keys(errors), ['citizenships'])
 })
 
 test('countries: every code, name and common alias resolves', () => {

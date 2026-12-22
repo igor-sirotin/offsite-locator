@@ -1,4 +1,4 @@
-// Every country in the visa dataset, keyed by ISO 3166-1 alpha-2 code (XK is the user-assigned
+// Every country in the visa dataset, as a passport and as a destination, keyed by ISO 3166-1 alpha-2 code (XK is the user-assigned
 // code for Kosovo). All matching in the app goes through these codes, so a person who writes
 // "Czechia" and a dataset that says "Czech Republic" end up in the same place.
 export const COUNTRIES = {
@@ -203,6 +203,54 @@ export const COUNTRIES = {
   ZW: 'Zimbabwe',
 }
 
+// Places with airports that issue no passport of their own in the visa dataset. People can live
+// there and cities can be added there; visa rules for them are unknown.
+const TERRITORIES = {
+  AX: 'Åland Islands',
+  AI: 'Anguilla',
+  AS: 'American Samoa',
+  AW: 'Aruba',
+  BL: 'Saint Barthélemy',
+  BM: 'Bermuda',
+  BQ: 'Caribbean Netherlands',
+  CC: 'Cocos (Keeling) Islands',
+  CK: 'Cook Islands',
+  CW: 'Curaçao',
+  CX: 'Christmas Island',
+  EH: 'Western Sahara',
+  FK: 'Falkland Islands',
+  FO: 'Faroe Islands',
+  GF: 'French Guiana',
+  GG: 'Guernsey',
+  GI: 'Gibraltar',
+  GL: 'Greenland',
+  GP: 'Guadeloupe',
+  GU: 'Guam',
+  IM: 'Isle of Man',
+  JE: 'Jersey',
+  KY: 'Cayman Islands',
+  MF: 'Saint Martin',
+  MP: 'Northern Mariana Islands',
+  MQ: 'Martinique',
+  MS: 'Montserrat',
+  NC: 'New Caledonia',
+  NF: 'Norfolk Island',
+  NU: 'Niue',
+  PF: 'French Polynesia',
+  PM: 'Saint Pierre and Miquelon',
+  PR: 'Puerto Rico',
+  RE: 'Réunion',
+  SH: 'Saint Helena',
+  SX: 'Sint Maarten',
+  TC: 'Turks and Caicos Islands',
+  VG: 'British Virgin Islands',
+  VI: 'U.S. Virgin Islands',
+  WF: 'Wallis and Futuna',
+  YT: 'Mayotte',
+}
+
+const PLACES = { ...COUNTRIES, ...TERRITORIES }
+
 // Other names people and spreadsheets use. Keys are compared after normalise().
 const ALIASES = {
   AE: ['UAE', 'Emirates'],
@@ -242,7 +290,7 @@ const ALIASES = {
   VN: ['Viet Nam'],
 }
 
-function normalise(name) {
+export function normalise(name) {
   return name
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
@@ -254,7 +302,7 @@ function normalise(name) {
 }
 
 const CODE_BY_NAME = new Map()
-for (const [code, name] of Object.entries(COUNTRIES)) {
+for (const [code, name] of Object.entries(PLACES)) {
   CODE_BY_NAME.set(normalise(name), code)
   CODE_BY_NAME.set(normalise(code), code)
 }
@@ -262,13 +310,19 @@ for (const [code, names] of Object.entries(ALIASES)) {
   for (const name of names) CODE_BY_NAME.set(normalise(name), code)
 }
 
-/** Country name, alias or ISO2 code to an ISO2 code; null when it is not a known country. */
+/** Country name, alias or ISO2 code to an ISO2 code; null when it is not known. */
 export function countryCode(input) {
   return CODE_BY_NAME.get(normalise(input ?? '')) ?? null
 }
 
-export function countryName(code) {
-  return COUNTRIES[code] ?? code
+/** The same, for passports: null for a place that issues none. */
+export function passportCode(input) {
+  const code = countryCode(input)
+  return code in COUNTRIES ? code : null
 }
 
-export const COUNTRY_NAMES = Object.values(COUNTRIES).sort((a, b) => a.localeCompare(b, 'en'))
+export function countryName(code) {
+  return PLACES[code] ?? code
+}
+
+export const COUNTRY_NAMES = Object.values(PLACES).sort((a, b) => a.localeCompare(b, 'en'))

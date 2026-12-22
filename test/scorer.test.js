@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { distanceKm, findAirports, rankCities, travelEffort, visaOutcome } from '../src/lib/scorer.js'
+import { distanceKm, findAirports, findTwin, rankCities, travelEffort, visaOutcome } from '../src/lib/scorer.js'
 import { data, person } from './fixtures.js'
 
 const travel = (from, to) => travelEffort(from, to, data.airports, data.routes)
@@ -70,4 +70,11 @@ test('airports of a city: every one of them, busiest first, in that country only
   assert.deepEqual(find('Paris', 'FR'), ['CDG', 'ORY'])
   assert.deepEqual(find('Nowhere', 'FR'), [])
   assert.deepEqual(find('  ', 'FR'), [])
+})
+
+test('a city repeats another by name or by any shared airport, within one country', () => {
+  const cities = [{ city: 'Tokyo', iso2: 'JP', iatas: ['HND', 'NRT'] }, { city: 'London', iso2: 'GB', iatas: ['LHR', 'LGW'] }]
+  assert.equal(findTwin(cities, { city: 'tokyo', iso2: 'JP', iatas: ['XXX'] }).city, 'Tokyo')
+  assert.equal(findTwin(cities, { city: 'Gatwick', iso2: 'GB', iatas: ['LGW'] }).city, 'London')
+  assert.equal(findTwin(cities, { city: 'London', iso2: 'CA', iatas: ['YXU'] }), undefined)
 })

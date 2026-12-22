@@ -1,4 +1,4 @@
-import { countryCode } from '../data/countries.js'
+import { countryCode, normalise, passportCode } from '../data/countries.js'
 
 export const WEIGHTS = { visa: 0.4, travel: 0.25, cost: 0.2, safety: 0.15 }
 export const NO_ROUTE_HOURS = 30
@@ -27,7 +27,7 @@ export function visaOutcome(member, iso2, visa) {
   let best = { ...VISA.unknown, passport: null }
   if (countryCode(member.residence) === iso2) best = { ...VISA.resident, passport: null }
   for (const passport of member.citizenships) {
-    const outcome = VISA[visa(countryCode(passport), iso2)]
+    const outcome = VISA[visa(passportCode(passport), iso2)]
     if (outcome && outcome.rank < best.rank) best = { ...outcome, passport }
   }
   return best
@@ -102,16 +102,18 @@ export function rankCities(cities, team, data) {
 
 /** Airports of a named city, busiest first. The country tells London, GB from London, CA. */
 export function findAirports(city, iso2, airports, routes) {
-  const needle = plain(city)
+  const needle = normalise(city)
   if (!needle) return []
   const inCountry = [...airports.values()].filter(a => a.iso2 === iso2)
-  const names = a => [plain(a.city), plain(routes.city.get(a.iata) ?? '')]
+  const names = a => [normalise(a.city), normalise(routes.city.get(a.iata) ?? '')]
   let matches = inCountry.filter(a => names(a).includes(needle))
   if (matches.length === 0) matches = inCountry.filter(a => names(a).some(n => n.includes(needle)))
   const size = a => routes.from.get(a.iata)?.size ?? 0
   return matches.sort((a, b) => size(b) - size(a)).map(a => a.iata)
 }
 
-function plain(text) {
-  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase()
+/** The city already in the list that this one would repeat, if any. */
+export function findTwin(cities, { city, iso2, iatas }) {
+  return cities.find(c =>
+    c.iso2 === iso2 && (normalise(c.city) === normalise(city) || c.iatas.some(code => iatas.includes(code))))
 }

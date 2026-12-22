@@ -1,8 +1,11 @@
-import { countryCode } from '../data/countries.js'
+import { countryCode, passportCode } from '../data/countries.js'
 
 export const MAX_MEMBERS = 500
+// Shared links are held to these, so everything that can become a link is too.
 const MAX_TEXT = 200
 const MAX_LIST = 20
+const TOO_LONG = `Longer than ${MAX_TEXT} characters.`
+const TOO_MANY = `More than ${MAX_LIST} entries.`
 export const IATA_RE = /^[A-Z]{3}$/
 
 export function splitList(text) {
@@ -29,23 +32,37 @@ export function memberToText(member) {
   }
 }
 
+/** Fields too big for a shared link, as { field: message }. */
+export function limitErrors({ name, residence, citizenships, airports }) {
+  const errors = {}
+  for (const [field, value] of Object.entries({ name, residence })) {
+    if (value.length > MAX_TEXT) errors[field] = TOO_LONG
+  }
+  for (const [field, items] of Object.entries({ citizenships, airports })) {
+    if (items.length > MAX_LIST) errors[field] = TOO_MANY
+    else if (items.some(item => item.length > MAX_TEXT)) errors[field] = TOO_LONG
+  }
+  return errors
+}
+
 /** Errors for the edit form, keyed by field. */
 export function validateMember(fields) {
   const errors = {}
-  const { name, residence, citizenships, airports } = memberFromText(fields)
+  const member = memberFromText(fields)
+  const { name, residence, citizenships, airports } = member
   if (!name) errors.name = 'Enter a name.'
 
   if (!residence) errors.residence = 'Enter a country.'
   else if (!countryCode(residence)) errors.residence = `Unknown country: ${residence}.`
 
-  const unknown = citizenships.filter(c => !countryCode(c))
+  const unknown = citizenships.filter(c => !passportCode(c))
   if (citizenships.length === 0) errors.citizenships = 'Enter at least one country.'
   else if (unknown.length > 0) errors.citizenships = `Unknown country: ${unknown.join(', ')}.`
 
   const bad = airports.filter(a => !IATA_RE.test(a))
   if (airports.length === 0) errors.airports = 'Enter at least one airport.'
   else if (bad.length > 0) errors.airports = `Not a three-letter code: ${bad.join(', ')}.`
-  return errors
+  return { ...errors, ...limitErrors(member) }
 }
 
 /** What is wrong with team data that did not come through the form (CSV, shared link). */
@@ -57,7 +74,7 @@ export function teamWarnings(team, airports) {
 
     if (m.citizenships.length === 0) warnings.push(`${m.name}: no citizenship, so visas count as required.`)
     for (const c of m.citizenships) {
-      if (!countryCode(c)) warnings.push(`${m.name}: unknown citizenship "${c}".`)
+      if (!passportCode(c)) warnings.push(`${m.name}: unknown citizenship "${c}".`)
     }
 
     if (m.airports.length === 0) warnings.push(`${m.name}: no airport, so travel counts as 30 hours.`)

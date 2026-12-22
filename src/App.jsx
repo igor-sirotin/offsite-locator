@@ -30,8 +30,8 @@ export default function App() {
   useEffect(() => {
     // Opening another shared link in the same tab changes only the part after "#".
     function onHashChange() {
+      // Going back to an address without a team gives NO_TEAM: the start screen.
       const next = teamFromAddress()
-      if (next === NO_TEAM) return
       setSession(s => ({ ...next, opened: s.opened + 1 }))
       setWanted(next.shared)
     }

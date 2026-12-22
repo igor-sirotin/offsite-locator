@@ -3,7 +3,7 @@ import City from './City.jsx'
 import Field from './Field.jsx'
 import { CANDIDATE_CITIES } from '../data/candidateCities.js'
 import { countryCode, countryName } from '../data/countries.js'
-import { NO_ROUTE_HOURS, WEIGHTS, findAirports, rankCities } from '../lib/scorer.js'
+import { NO_ROUTE_HOURS, WEIGHTS, findAirports, findTwin, rankCities } from '../lib/scorer.js'
 import { IATA_RE, teamWarnings, urlWithTeam } from '../lib/team.js'
 
 const PAGE_SIZE = 5
@@ -181,8 +181,8 @@ function AddCity({ cities, data, onAdd, message }) {
       if (iatas.length === 0) return setErrors({ airports: `No airport found for ${city}. Enter the code of the nearest one.` })
     }
 
-    const twin = cities.find(c => c.iatas[0] === iatas[0])
-    if (twin) return setErrors({ city: `${twin.city} is already in the list with ${iatas[0]}.` })
+    const twin = findTwin(cities, { city, iso2, iatas })
+    if (twin) return setErrors({ city: `${twin.city} is already in the list (${twin.iatas.join(', ')}).` })
 
     onAdd({ id: `custom:${iatas[0]}`, city, iso2, country: countryName(iso2), iatas: [...new Set(iatas)], custom: true })
     setFields({ city: '', country: '', airports: '' })
