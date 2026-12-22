@@ -1,0 +1,10 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "true",
+  "buildCommand": "mkdir -p dist && echo moved > dist/moved.txt",
+  "outputDirectory": "dist",
+  "redirects": [
+    { "source": "/:path*", "destination": "https://offsite-locator.igorsirotin.dev/:path*", "permanent": true }
+  ]
+}

@@ -73,6 +73,9 @@ Edge there show the two letters of the country instead.
 Pages (**Settings → Pages → Source: GitHub Actions**, custom domain set there). The DNS record is
 listed in the igorsirotin.dev repo's `infra/README.md`.
 
+`vercel.json` only keeps the old address, offsite-locator.vercel.app, redirecting here, so links shared
+before the move still open. Vercel no longer builds the app.
+
 ## License
 
 [Apache 2.0](LICENSE). Fonts are under the SIL OFL 1.1, see `public/licenses/`.
