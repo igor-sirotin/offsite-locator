@@ -5,6 +5,7 @@
   "buildCommand": "mkdir -p dist && echo moved > dist/moved.txt",
   "outputDirectory": "dist",
   "redirects": [
+    { "source": "/", "destination": "https://offsite-locator.igorsirotin.dev/", "permanent": true },
     { "source": "/:path*", "destination": "https://offsite-locator.igorsirotin.dev/:path*", "permanent": true }
   ]
 }
