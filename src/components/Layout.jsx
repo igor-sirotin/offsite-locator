@@ -29,7 +29,7 @@ export default function Layout({ children }) {
       <main>
         <header className="masthead">
           <div className="label">Team travel</div>
-          <h1>Where should the team meet?</h1>
+          <h1>A city the whole team can reach</h1>
           <p>Ranks cities by who needs a visa, how long everyone travels, prices and safety.</p>
         </header>
         {children}

@@ -7,7 +7,7 @@ import { readTeamFile } from './lib/csv.js'
 import { loadData } from './lib/data.js'
 import { decodeTeam, encodedTeamFrom, urlWithTeam } from './lib/team.js'
 
-const NO_TEAM = { team: null, filename: null, error: null, shared: false }
+const NO_TEAM = { team: null, filename: null, error: null, shared: false, opened: 0 }
 
 function teamFromAddress() {
   const encoded = encodedTeamFrom(new URL(window.location.href))
@@ -21,7 +21,8 @@ function teamFromAddress() {
 
 export default function App() {
   // team is null until one is loaded or started; an empty array is a team with nobody in it yet.
-  const [{ team, filename, error, shared }, setSession] = useState(teamFromAddress)
+  // opened counts the teams opened in this tab, so that an open edit form never carries over.
+  const [{ team, filename, error, shared, opened }, setSession] = useState(teamFromAddress)
   const [wanted, setWanted] = useState(shared) // results asked for
   const [data, setData] = useState(null)
   const [loadError, setLoadError] = useState(null)
@@ -31,7 +32,7 @@ export default function App() {
     function onHashChange() {
       const next = teamFromAddress()
       if (next === NO_TEAM) return
-      setSession(next)
+      setSession(s => ({ ...next, opened: s.opened + 1 }))
       setWanted(next.shared)
     }
     window.addEventListener('hashchange', onHashChange)
@@ -75,6 +76,7 @@ export default function App() {
         <Upload onFile={handleFile} onStartEmpty={() => setSession({ ...NO_TEAM, team: [] })} />
       ) : (
         <Team
+          key={opened}
           team={team}
           filename={filename}
           onChange={next => setSession(s => ({ ...s, team: next }))}

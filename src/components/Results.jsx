@@ -64,7 +64,7 @@ export default function Results({ team, data }) {
         {warnings.length > 0 && (
           <div className="notice">
             <p>Some of the team data could not be used, so the scores are off:</p>
-            <ul>{warnings.map(w => <li key={w}>{w}</li>)}</ul>
+            <ul>{warnings.map((w, i) => <li key={i}>{w}</li>)}</ul>
           </div>
         )}
 
