@@ -1,171 +1,105 @@
-import { useState, useEffect } from 'react'
-import Header from './components/Header.jsx'
-import UploadSection from './components/UploadSection.jsx'
-import TeamTable from './components/TeamTable.jsx'
-import LoadingSection from './components/LoadingSection.jsx'
-import ResultsSection from './components/ResultsSection.jsx'
-import { parseTeamCSV } from './utils/csvParser.js'
-import { decodeTeam, encodeTeam } from './utils/shareEncoder.js'
-import { loadPassportIndex, loadAirports, loadRoutes, loadSafetyData, loadCostData } from './utils/dataLoader.js'
-import { scoreLocations, findUnrecognizedCitizenships } from './utils/scorer.js'
+import { useEffect, useState } from 'react'
+import Layout from './components/Layout.jsx'
+import Upload from './components/Upload.jsx'
+import Team from './components/Team.jsx'
+import Results from './components/Results.jsx'
+import { readTeamFile } from './lib/csv.js'
+import { loadData } from './lib/data.js'
+import { decodeTeam, encodedTeamFrom, urlWithTeam } from './lib/team.js'
+
+const NO_TEAM = { team: null, filename: null, error: null, shared: false }
+
+function teamFromAddress() {
+  const encoded = encodedTeamFrom(new URL(window.location.href))
+  if (!encoded) return NO_TEAM
+  try {
+    return { ...NO_TEAM, team: decodeTeam(encoded), shared: true }
+  } catch {
+    return { ...NO_TEAM, error: 'This link does not hold a readable team. It may have been cut off when it was copied.' }
+  }
+}
 
 export default function App() {
-  const [step, setStep] = useState('upload') // upload | team | loading | results
-  const [team, setTeam] = useState([])
-  const [filename, setFilename] = useState('')
-  const [allResults, setAllResults] = useState([])
-  const [scoringData, setScoringData] = useState(null)
-  const [error, setError] = useState(null)
-  const [loadingStatus, setLoadingStatus] = useState('')
-  const [warnings, setWarnings] = useState([])
-  const [resultsOutdated, setResultsOutdated] = useState(false)
+  // team is null until one is loaded or started; an empty array is a team with nobody in it yet.
+  const [{ team, filename, error, shared }, setSession] = useState(teamFromAddress)
+  const [wanted, setWanted] = useState(shared) // results asked for
+  const [data, setData] = useState(null)
+  const [loadError, setLoadError] = useState(null)
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search)
-    const encoded = params.get('t')
-    if (!encoded) return
-    try {
-      const members = decodeTeam(encoded)
-      setTeam(members)
-      runScoring(members)
-    } catch {
-      setError('Invalid or corrupted share link.')
+    // Opening another shared link in the same tab changes only the part after "#".
+    function onHashChange() {
+      const next = teamFromAddress()
+      if (next === NO_TEAM) return
+      setSession(next)
+      setWanted(next.shared)
     }
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
 
-  // Keep ?t= in the URL in sync with the current team so the address bar is always shareable.
   useEffect(() => {
-    const url = new URL(window.location.href)
-    if (team.length === 0) {
-      url.searchParams.delete('t')
-    } else {
-      url.searchParams.set('t', encodeTeam(team))
-    }
-    window.history.replaceState(null, '', url.toString())
+    window.history.replaceState(null, '', urlWithTeam(window.location.href, team ?? []))
   }, [team])
 
-  function handleStartEmpty() {
-    setTeam([])
-    setFilename('')
-    setError(null)
-    setWarnings([])
-    setStep('team')
-  }
+  useEffect(() => {
+    if (!wanted || data || loadError) return
+    let current = true
+    loadData().then(
+      loaded => current && setData(loaded),
+      err => current && setLoadError(err.message),
+    )
+    return () => { current = false }
+  }, [wanted, data, loadError])
 
-  async function handleFileUpload(file) {
-    setError(null)
-    setWarnings([])
+  async function handleFile(file) {
     try {
-      const members = await parseTeamCSV(file)
-      setTeam(members)
-      setFilename(file.name)
-      setStep('team')
+      const members = await readTeamFile(file)
+      setSession({ ...NO_TEAM, team: members, filename: file.name })
     } catch (err) {
-      setError(err.message)
-    }
-  }
-
-  function handleTeamChange(newTeam) {
-    setTeam(newTeam)
-    if (step === 'results') setResultsOutdated(true)
-  }
-
-  async function runScoring(currentTeam) {
-    setStep('loading')
-    setError(null)
-    setResultsOutdated(false)
-    try {
-      setLoadingStatus('Loading visa requirements…')
-      const passportIndex = await loadPassportIndex()
-
-      setLoadingStatus('Loading airport data…')
-      const airports = await loadAirports()
-
-      setLoadingStatus('Loading flight routes…')
-      const routes = await loadRoutes()
-
-      setLoadingStatus('Loading safety data…')
-      const safetyData = await loadSafetyData()
-
-      setLoadingStatus('Loading cost data…')
-      const costData = await loadCostData()
-
-      setLoadingStatus('Calculating scores…')
-
-      const allWarnings = []
-      for (const member of currentTeam) {
-        for (const iata of member.airports) {
-          if (!airports.has(iata)) {
-            allWarnings.push(`${member.name}: airport code "${iata}" not found in database`)
-          }
-        }
-      }
-      allWarnings.push(...findUnrecognizedCitizenships(currentTeam, passportIndex))
-      setWarnings(allWarnings)
-
-      const scored = scoreLocations(currentTeam, passportIndex, airports, routes, safetyData, costData)
-      setAllResults(scored)
-      setScoringData({ passportIndex, airports, routes, safetyData, costData })
-      setStep('results')
-    } catch (err) {
-      setError(err.message)
-      setStep('team')
+      setSession({ ...NO_TEAM, error: err.message })
     }
   }
 
   function handleReset() {
-    setStep('upload')
-    setTeam([])
-    setFilename('')
-    setAllResults([])
-    setScoringData(null)
-    setError(null)
-    setWarnings([])
-    setResultsOutdated(false)
+    setSession(NO_TEAM)
+    setWanted(false)
+    setLoadError(null)
   }
 
   return (
-    <div className="min-h-screen">
-      <Header />
+    <Layout>
+      {error && <p className="notice" role="alert">{error}</p>}
 
-      <main className="max-w-5xl mx-auto px-4 pb-24">
-        {error && (
-          <div className="mb-6 glass-card rounded-xl p-4 border border-red-500/30 bg-red-500/10 text-red-300 text-sm animate-fade-in">
-            <span className="font-semibold">Error: </span>{error}
-          </div>
-        )}
+      {team === null ? (
+        <Upload onFile={handleFile} onStartEmpty={() => setSession({ ...NO_TEAM, team: [] })} />
+      ) : (
+        <Team
+          team={team}
+          filename={filename}
+          onChange={next => setSession(s => ({ ...s, team: next }))}
+          onReset={handleReset}
+        />
+      )}
 
-        {step === 'upload' && (
-          <UploadSection onUpload={handleFileUpload} onStartEmpty={handleStartEmpty} />
-        )}
+      {team !== null && !wanted && (
+        <div className="actions">
+          <button type="button" className="button button--primary" disabled={team.length === 0} onClick={() => setWanted(true)}>
+            Find locations
+          </button>
+        </div>
+      )}
 
-        {(step === 'team' || step === 'results') && (
-          <TeamTable
-            team={team}
-            filename={filename}
-            onFindLocations={() => runScoring(team)}
-            onReset={handleReset}
-            onTeamChange={handleTeamChange}
-            onRecalculate={() => runScoring(team)}
-            showFindButton={step === 'team'}
-            resultsOutdated={resultsOutdated}
-          />
-        )}
-
-        {step === 'loading' && (
-          <LoadingSection status={loadingStatus} />
-        )}
-
-        {step === 'results' && (
-          <ResultsSection
-            allResults={allResults}
-            warnings={warnings}
-            team={team}
-            scoringData={scoringData}
-            outdated={resultsOutdated}
-          />
-        )}
-      </main>
-    </div>
+      {wanted && !data && !loadError && (
+        <p className="status" role="status">Loading visa rules and flight routes…</p>
+      )}
+      {wanted && loadError && (
+        <div className="notice" role="alert">
+          <p>{loadError}</p>
+          <button type="button" className="button" onClick={() => setLoadError(null)}>Try again</button>
+        </div>
+      )}
+      {wanted && data && team !== null && <Results team={team} data={data} />}
+    </Layout>
   )
 }
