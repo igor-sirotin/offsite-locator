@@ -29,6 +29,7 @@ const csp = {
 export default defineConfig({
   plugins: [react(), csp],
   build: {
+    rollupOptions: { input: ['index.html', 'privacy/index.html'] },
     // Fonts stay files: the policy above does not allow data: fonts.
     assetsInlineLimit: 0,
     license: { fileName: 'licenses/dependencies.md' },

@@ -49,7 +49,7 @@ export default function Layout({ children }) {
             World Bank data is under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> and
             rescaled here to scores from 0 to 100.
           </p>
-          <p><a href="https://github.com/igor-sirotin/offsite-locator">Source on GitHub</a> · <a href="https://igorsirotin.dev/projects/offsite-locator/privacy/">Privacy</a></p>
+          <p><a href="https://github.com/igor-sirotin/offsite-locator">Source on GitHub</a> · <a href="/privacy/">Privacy</a></p>
         </div>
         <dl className="sources">
           {SOURCES.map(([what, name, href]) => (
