@@ -43,9 +43,13 @@ export default function Layout({ children }) {
           </p>
           <p>
             The team list is not uploaded. It is kept in this page's address, after the #, so anyone you
-            send the link to can read it.
+            send the link to can read it. Your browser loads the flight routes from GitHub.
           </p>
-          <p><a href="https://github.com/igor-sirotin/offsite-locator">Source on GitHub</a></p>
+          <p>
+            World Bank data is under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> and
+            rescaled here to scores from 0 to 100.
+          </p>
+          <p><a href="https://github.com/igor-sirotin/offsite-locator">Source on GitHub</a> · <a href="/privacy/">Privacy</a></p>
         </div>
         <dl className="sources">
           {SOURCES.map(([what, name, href]) => (

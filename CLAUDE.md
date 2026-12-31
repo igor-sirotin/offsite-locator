@@ -12,6 +12,10 @@ Static React app that ranks cities for a team offsite by visas, travel time, pri
 - Shared links and CSVs come from other people: `decodeTeam` and `parseTeamCSV` validate everything. CSV export escapes cells that a spreadsheet would run as formulas.
 - `vite.config.js` adds the Content-Security-Policy. The only third-party host is the flight route file; a new one needs a reason and a CSP change.
 
+## Privacy policy
+
+- `privacy/index.html` is the app's privacy policy, linked from the footer. When the app starts to store or send something new, update it and its date in the same change.
+
 ## Data
 
 - All country matching goes through ISO2 codes: `countryCode()` in `src/data/countries.js`. Never compare country names. New spellings go into `ALIASES`.
